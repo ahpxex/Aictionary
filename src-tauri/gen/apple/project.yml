@@ -36,23 +36,6 @@ targets:
         buildPhase: resources
         type: folder
       - path: LaunchScreen.storyboard
-    info:
-      path: aictionary-re_iOS/Info.plist
-      properties:
-        LSRequiresIPhoneOS: true
-        UILaunchStoryboardName: LaunchScreen
-        UIRequiredDeviceCapabilities: [arm64, metal]
-        UISupportedInterfaceOrientations:
-          - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
-        UISupportedInterfaceOrientations~ipad:
-          - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationPortraitUpsideDown
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
-        CFBundleShortVersionString: 3.6.0
-        CFBundleVersion: "1"
     entitlements:
       path: aictionary-re_iOS/aictionary-re_iOS.entitlements
     scheme:
@@ -61,6 +44,10 @@ targets:
         RUST_LOG: info
     settings:
       base:
+        # Info.plist is committed and owned by the Tauri CLI and its plugins (the
+        # version, Info.ios.plist, deep-link URL types). An `info:` block here would
+        # make XcodeGen regenerate it and drop those keys.
+        INFOPLIST_FILE: aictionary-re_iOS/Info.plist
         ENABLE_BITCODE: false
         ARCHS: [arm64]
         VALID_ARCHS: arm64

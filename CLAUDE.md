@@ -106,7 +106,14 @@ path on each launch because iOS updates can change the container UUID.
 #### Building for iOS / TestFlight
 
 The committed Xcode project lives in `src-tauri/gen/apple`; edit `project.yml`
-and regenerate with XcodeGen. iOS uses the SDK's SQLite (`libsqlite3.tbd`), while
+and regenerate with XcodeGen. `project.yml` points at the committed
+`Info.plist` through `INFOPLIST_FILE` and must not have an `info:` block:
+XcodeGen would regenerate the plist from it on every release build and drop
+the keys the Tauri CLI and plugins write there, such as the deep-link
+`CFBundleURLTypes` (build 1.3 shipped without them this way). The Tauri CLI
+syncs the version and build number from `tauri.conf.json` into the plist.
+`scripts/verify-ios-ipa.py` checks the exported IPA for the version, the build
+number and the URL schemes before upload. iOS uses the SDK's SQLite (`libsqlite3.tbd`), while
 other platforms retain bundled SQLite. The deployment target is iOS 16.4 to
 match Tailwind v4's WebKit requirement.
 
@@ -178,8 +185,10 @@ script or link, on every platform (`tauri-plugin-deep-link`).
 - The scheme is declared once, under `plugins.deep-link` in
   `tauri.conf.json`. The plugin's build script writes it into the iOS
   `Info.plist` (`CFBundleURLTypes`) and the Android manifest (the
-  `DEEP LINK PLUGIN` intent-filter block) whenever a mobile build runs; the
-  committed copies are that output, so builds leave them unchanged. The
+  `DEEP LINK PLUGIN` intent-filter block) when Cargo runs it; the committed
+  copies are that output. Cargo caches the build script, so a build after an
+  unrelated change does not write the scheme again. Nothing else may rewrite
+  those files (see "Building for iOS / TestFlight"). The
   desktop bundler registers it on macOS and in the Windows/Linux installers;
   `register_deep_links` in `lib.rs` also registers it at runtime on Linux
   (non-integrated AppImages) and in Windows debug builds.

@@ -19,6 +19,10 @@ bun tauri ios build --ci --archive-only --export-method app-store-connect --buil
 xcodebuild -exportArchive -archivePath "$archive_path" -exportPath "$export_path" \
   -exportOptionsPlist "$PWD/src-tauri/ios-export-options.plist"
 
+# Refuse to ship an IPA whose Info.plist lost what the Tauri CLI and plugins
+# write into it: the version, the build number and the deep-link URL schemes.
+scripts/verify-ios-ipa.py "$export_path/Aictionary.ipa" src-tauri/tauri.conf.json "1.$1"
+
 if [[ "${2:-}" == --upload ]]; then
   # Keep the existing App Store Connect team key in 1Password. Never echo it
   # or persist it in the checkout, build artifacts, or CI logs.

@@ -43,8 +43,14 @@ scripts/release-ios.sh 2 --upload
 
 The script clears proxy variables for Bun, then uses the local network proxy
 for Apple upload/export tools. The IPA is written to
-`src-tauri/gen/apple/build/app-store/Aictionary.ipa`. The generated Xcode project
-is committed; `project.yml` is the source for native project edits. Keep
+`src-tauri/gen/apple/build/app-store/Aictionary.ipa`. Before uploading, the script
+runs `scripts/verify-ios-ipa.py`, which fails unless the IPA's Info.plist carries
+the `tauri.conf.json` version, build `1.N` and the `plugins.deep-link` URL schemes.
+The generated Xcode project
+is committed; `project.yml` is the source for native project edits. It references
+`aictionary-re_iOS/Info.plist` through `INFOPLIST_FILE` rather than an `info:`
+block, because XcodeGen regenerates a plist it owns and drops what the Tauri CLI
+and plugins write into it. Edit the committed plist for native keys. Keep
 `libsqlite3.tbd` linked: iOS uses the SDK's SQLite, while other platforms keep
 the bundled version. The privacy manifest declares local file metadata access;
 the signed binary does not contain the bundled SQLite filesystem-space probes.
