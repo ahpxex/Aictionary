@@ -268,9 +268,10 @@ instead of using the `msedge-tts` crate. Two things forced that:
   upgrade while answering ordinary HTTPS from the same host, which leaves the
   keyless default provider dead with `Connection reset by peer`.
 
-The module owns the whole exchange: the `Sec-MS-GEC` token (a SHA-256 over the
-Windows tick count snapped to a five-minute window), the `speech.config` and
-SSML frames, and the binary audio frames, whose payload starts after a
+The module owns the whole exchange: the `Sec-MS-GEC` v2 token (a CS64 checksum
+plus an adjusted SHA-256 over the Windows tick count snapped to a five-minute
+window, paired with the `2-` `Sec-MS-GEC-Version` prefix), the `speech.config`
+and SSML frames, and the binary audio frames, whose payload starts after a
 big-endian header length. The transport is a direct socket, an HTTP `CONNECT`
 tunnel or a SOCKS5 connection depending on the resolved proxy.
 
