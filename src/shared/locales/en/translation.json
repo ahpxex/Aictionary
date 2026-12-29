@@ -75,6 +75,12 @@
       "add_to_anki": "Save to Anki",
       "anki_success": "Card saved to Anki.",
       "anki_error": "Couldn't add this word to Anki. Please try again.",
+      "anki_errors": {
+        "unreachable": "Couldn't reach Anki. Open Anki and make sure the AnkiConnect add-on is enabled.",
+        "collection_unavailable": "Anki has no profile open. Open one in Anki, then try again.",
+        "duplicate": "This word is already in Anki.",
+        "note_type_incompatible": "The \"AIctionary\" note type in Anki was changed. Make \"Front\" its first field and keep a \"Back\" field, then try again."
+      },
       "anki_not_configured": "Set your AnkiConnect address and deck in Settings → Anki first.",
       "ai_generated": "AI generated",
       "memory_hook": "Memory hook",

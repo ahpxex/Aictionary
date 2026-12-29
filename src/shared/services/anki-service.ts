@@ -9,7 +9,38 @@ import {
 } from "@/shared/lib/dictionary-entry";
 
 const ANKICONNECT_VERSION = 6;
-const DEFAULT_MODEL_NAME = "Basic";
+/**
+ * The app's own note type, created on demand. Anki names its stock note types
+ * and their fields in the interface language ("问答题" with 正面/背面 in
+ * Chinese), so no built-in name can be relied on to exist.
+ */
+const APP_NOTE_TYPE = "AIctionary";
+/**
+ * The stock note type of an English Anki. Cards were always saved to it before
+ * the app had its own, and Anki looks for duplicates within one note type, so
+ * it stays in use wherever it exists.
+ */
+const STOCK_NOTE_TYPE = "Basic";
+const FRONT_FIELD = "Front";
+const BACK_FIELD = "Back";
+
+export type AnkiErrorCode =
+  | "unreachable"
+  | "collection_unavailable"
+  | "duplicate"
+  | "note_type_incompatible";
+
+/** An Anki failure the user can act on; the UI translates its code. */
+export class AnkiError extends Error {
+  readonly code: AnkiErrorCode;
+
+  constructor(code: AnkiErrorCode, message: string) {
+    super(message);
+    this.name = "AnkiError";
+    this.code = code;
+  }
+}
+
 type AnkiCardTheme = AnkiSettings["cardTheme"];
 
 type AddEntryOptions = {
@@ -392,6 +423,20 @@ function buildBackContent(entry: DictionaryEntry, theme: AnkiCardTheme) {
   `.trim();
 }
 
+function classifyAnkiError(message: string): Error {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("cannot reach ankiconnect")) {
+    return new AnkiError("unreachable", message);
+  }
+  if (normalized.includes("collection is not available")) {
+    return new AnkiError("collection_unavailable", message);
+  }
+  if (normalized.includes("cannot create note because it is a duplicate")) {
+    return new AnkiError("duplicate", message);
+  }
+  return new Error(message);
+}
+
 async function requestAnki<T, Params = Record<string, unknown>>(
   apiUrl: string,
   payload: AnkiRequestPayload<Params>,
@@ -403,7 +448,7 @@ async function requestAnki<T, Params = Record<string, unknown>>(
     payload,
     customCaPem: getRuntimeNetworkSettings().customCaPem,
   }).catch((error: unknown) => {
-    throw error instanceof Error ? error : new Error(String(error));
+    throw classifyAnkiError(error instanceof Error ? error.message : String(error));
   });
   signal?.throwIfAborted();
 
@@ -412,7 +457,7 @@ async function requestAnki<T, Params = Record<string, unknown>>(
   }
 
   if (result.error) {
-    throw new Error(result.error);
+    throw classifyAnkiError(result.error);
   }
 
   return result.result;
@@ -450,6 +495,86 @@ async function ensureDeckExists(
   }
 }
 
+/**
+ * Whether a note type can hold our cards. AnkiConnect matches field names
+ * without regard to case and silently drops the ones it does not know, and
+ * Anki refuses a note whose first field is empty.
+ */
+async function acceptsCards(
+  apiUrl: string,
+  modelName: string,
+  signal?: AbortSignal
+) {
+  const fields = await requestAnki<string[]>(apiUrl, {
+    action: "modelFieldNames",
+    version: ANKICONNECT_VERSION,
+    params: { modelName },
+  }, signal);
+  const names = fields.map((field) => field.toLowerCase());
+
+  return (
+    names[0] === FRONT_FIELD.toLowerCase() &&
+    names.includes(BACK_FIELD.toLowerCase())
+  );
+}
+
+async function createAppNoteType(apiUrl: string, signal?: AbortSignal) {
+  try {
+    await requestAnki(apiUrl, {
+      action: "createModel",
+      version: ANKICONNECT_VERSION,
+      params: {
+        modelName: APP_NOTE_TYPE,
+        inOrderFields: [FRONT_FIELD, BACK_FIELD],
+        cardTemplates: [
+          {
+            Name: "Card 1",
+            Front: `{{${FRONT_FIELD}}}`,
+            Back: `{{FrontSide}}\n\n<hr id=answer>\n\n{{${BACK_FIELD}}}`,
+          },
+        ],
+      },
+    }, signal);
+  } catch (error) {
+    // The popup and the main window can both be saving a first card.
+    if (
+      error instanceof Error &&
+      error.message.toLowerCase().includes("model name already exists")
+    ) {
+      return;
+    }
+
+    throw error;
+  }
+}
+
+/** Pick the note type to save to, creating the app's own when none fits. */
+async function resolveNoteType(apiUrl: string, signal?: AbortSignal) {
+  const existing = await requestAnki<string[]>(apiUrl, {
+    action: "modelNames",
+    version: ANKICONNECT_VERSION,
+  }, signal);
+
+  for (const candidate of [APP_NOTE_TYPE, STOCK_NOTE_TYPE]) {
+    if (
+      existing.includes(candidate) &&
+      (await acceptsCards(apiUrl, candidate, signal))
+    ) {
+      return candidate;
+    }
+  }
+
+  if (existing.includes(APP_NOTE_TYPE)) {
+    throw new AnkiError(
+      "note_type_incompatible",
+      `The "${APP_NOTE_TYPE}" note type needs "${FRONT_FIELD}" as its first field and a "${BACK_FIELD}" field.`
+    );
+  }
+
+  await createAppNoteType(apiUrl, signal);
+  return APP_NOTE_TYPE;
+}
+
 export async function addEntryToAnki(
   entry: DictionaryEntry,
   options?: AddEntryOptions
@@ -475,16 +600,18 @@ export async function addEntryToAnki(
   const front = buildFrontContent(entry, cardTheme);
   const back = buildBackContent(entry, cardTheme);
 
+  const modelName = await resolveNoteType(apiUrl, options?.signal);
+
   const payload: AnkiRequestPayload<{ note: Record<string, unknown> }> = {
     action: "addNote",
     version: ANKICONNECT_VERSION,
     params: {
       note: {
         deckName,
-        modelName: DEFAULT_MODEL_NAME,
+        modelName,
         fields: {
-          Front: front,
-          Back: back,
+          [FRONT_FIELD]: front,
+          [BACK_FIELD]: back,
         },
         options: {
           allowDuplicate: false,

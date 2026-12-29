@@ -499,6 +499,12 @@ const MainPage = lazy(() =>
   Desktop updater packages still use the system certificate store.
 - AnkiConnect requests use `anki_request` in Rust, avoiding WebView CORS and
   mixed-content restrictions. Anki connections always bypass outbound proxies.
+- Anki translates its stock note types and their fields ("Basic" is 问答题 with
+  正面/背面 in Chinese), so `anki-service.ts` never assumes one exists. It saves
+  to the app's own `AIctionary` note type, else to a `Basic` with Front/Back
+  (Anki finds duplicates within one note type, so existing users stay there),
+  else it creates `AIctionary`. Failures a user can fix are `AnkiError` codes,
+  translated under `main.word_summary.anki_errors`.
 - `dictionary_suggest` queries the existing distribution/user lookup indexes for
   literal prefixes, with an eight-result limit. Search supports arrow keys,
   Enter, Escape, and IME composition.

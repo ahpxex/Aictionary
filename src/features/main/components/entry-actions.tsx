@@ -11,7 +11,7 @@ import {
 } from "@/shared/services/tts-service";
 import { useSettings } from "@/features/settings/hooks/use-settings";
 import { resolveAudioCache } from "@/shared/services/audio-cache";
-import { addEntryToAnki } from "@/shared/services/anki-service";
+import { addEntryToAnki, AnkiError } from "@/shared/services/anki-service";
 
 const MANUAL_STOP_MESSAGE = "Stream manually stopped";
 const AUDIO_FORMAT = "mp3";
@@ -199,7 +199,11 @@ export function EntryActions({ entry }: { entry: DictionaryEntry }) {
       toast.success(t("main.word_summary.anki_success"));
     } catch (error) {
       console.error("Failed to add word to Anki", error);
-      toast.error(resolveErrorMessage(error, t("main.word_summary.anki_error")));
+      toast.error(
+        error instanceof AnkiError
+          ? t(`main.word_summary.anki_errors.${error.code}`)
+          : resolveErrorMessage(error, t("main.word_summary.anki_error"))
+      );
     } finally {
       setIsSavingToAnki(false);
     }

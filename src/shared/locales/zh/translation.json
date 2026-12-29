@@ -75,6 +75,12 @@
       "add_to_anki": "保存到 Anki",
       "anki_success": "已保存卡片到 Anki。",
       "anki_error": "无法添加到 Anki，请稍后再试。",
+      "anki_errors": {
+        "unreachable": "无法连接到 Anki。请打开 Anki，并确认已启用 AnkiConnect 插件。",
+        "collection_unavailable": "Anki 还没有打开用户档案，请先在 Anki 中打开后重试。",
+        "duplicate": "这个单词已经在 Anki 中了。",
+        "note_type_incompatible": "Anki 中的「AIctionary」笔记类型被修改过。请把「Front」设为第一个字段，并保留「Back」字段，然后重试。"
+      },
       "anki_not_configured": "请先在 设置 → Anki 中配置 AnkiConnect 地址和牌组。",
       "ai_generated": "AI 生成",
       "memory_hook": "记忆钩子",
