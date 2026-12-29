@@ -43,6 +43,7 @@
 		5F3A191B14C0C4F2790904E5 /* tts.rs */ = {isa = PBXFileReference; path = tts.rs; sourceTree = "<group>"; };
 		69E46612661DE10FBD9C0574 /* utils.rs */ = {isa = PBXFileReference; path = utils.rs; sourceTree = "<group>"; };
 		6B118D36DB68895378074FB3 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		7B0A73B833AD2873E438FFB3 /* sec_ms_gec_v2.rs */ = {isa = PBXFileReference; path = sec_ms_gec_v2.rs; sourceTree = "<group>"; };
 		9023401C2F88C9EB80C429F1 /* types.rs */ = {isa = PBXFileReference; path = types.rs; sourceTree = "<group>"; };
 		935F5734261B91BC040DF35D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A00F9F4FA3554BC0BCFD89AC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -108,6 +109,7 @@
 				E6AFB0A6E80FC657BD37C5E8 /* main.rs */,
 				04A51401D34C6A520308DF06 /* net.rs */,
 				46D8697979097EB8564C30BA /* popup.rs */,
+				7B0A73B833AD2873E438FFB3 /* sec_ms_gec_v2.rs */,
 				A1C9F397AF79F6B325ADFCE7 /* shortcuts.rs */,
 				E52DA7A3BF099A9BAC46E88C /* tray.rs */,
 				5F3A191B14C0C4F2790904E5 /* tts.rs */,
