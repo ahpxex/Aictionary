@@ -529,6 +529,8 @@
         "body": "词条来自 open-dictionary —— 一部以 Wiktionary/Wiktextract 快照为基础构建的开源英汉词典。数据作为 Wiktionary 的衍生作品以 CC BY-SA 4.0 发布，署名归其贡献者所有，再分发时受 ShareAlike 条款约束。",
         "data_license": "词库数据 — CC BY-SA 4.0",
         "code_license": "Aictionary 与 open-dictionary 代码 — MIT",
+        "speech_license": "Edge 朗读签名算法 — LGPL-3.0",
+        "speech_license_body": "Edge 朗读的签名算法移植自 rany 及贡献者的 edge-tts，以 LGPL-3.0 发布。源代码见 Aictionary 仓库的 src-tauri/src/sec_ms_gec_v2.rs。",
         "upstream": "上游仓库"
       },
       "resources": {

@@ -292,6 +292,11 @@ Android, which has neither source to inherit from. The mode reaches the backend
 through `TtsStreamArgs`, is mirrored for non-React callers in
 `src/shared/state/network-runtime.ts`, and is edited in the Network settings tab.
 
+The token algorithm lives alone in `src-tauri/src/sec_ms_gec_v2.rs` because it
+is a port of edge-tts's LGPL-3.0 `drm.py`, unlike the rest of the project (MIT).
+Keep its header and keep unrelated code out of it; the licence texts in
+`public/licenses/` ship with the app and open from Settings → About.
+
 Two guards wrap synthesis. `EDGE_CONNECT_TIMEOUT` covers a connection that is
 dropped rather than refused, and a `catch_unwind` turns any panic into an
 error — without it a panicking worker abandons the command's future and the UI

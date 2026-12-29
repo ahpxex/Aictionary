@@ -13,6 +13,7 @@ mod http;
 mod net;
 #[cfg(desktop)]
 mod popup;
+mod sec_ms_gec_v2;
 mod shortcuts;
 #[cfg(desktop)]
 mod tray;

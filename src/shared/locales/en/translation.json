@@ -529,6 +529,8 @@
         "body": "Entries come from open-dictionary, an open English–Chinese dictionary built from Wiktionary/Wiktextract snapshots. The data is licensed CC BY-SA 4.0 as a derivative of Wiktionary; attribution belongs to its contributors, and redistribution is bound by the ShareAlike terms.",
         "data_license": "Dictionary data — CC BY-SA 4.0",
         "code_license": "Aictionary and open-dictionary code — MIT",
+        "speech_license": "Edge speech signature code — LGPL-3.0",
+        "speech_license_body": "The signature code for Edge speech is ported from edge-tts by rany and contributors, under LGPL-3.0. Its source is src-tauri/src/sec_ms_gec_v2.rs in the Aictionary repository.",
         "upstream": "Upstream repository"
       },
       "resources": {

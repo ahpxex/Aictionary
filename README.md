@@ -79,7 +79,8 @@ Aictionary 只是它的一个消费者：从 GitHub Release 下载 `distribution
 | :--- | :--- |
 | 上游词典**数据** | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，Wiktionary 内容的衍生作品 |
 | 内置英文**词频数据** | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，来自 [wordfreq 3.1.1](https://github.com/rspeer/wordfreq)，作者 Robyn Speer；完整署名与来源保存在独立数据库中，见 [数据说明](src-tauri/data/README.md) |
-| 上游词典与本项目**代码** | MIT |
+| 上游词典与本项目**代码** | MIT（下面一项除外） |
+| Edge 朗读的**签名算法** [`sec_ms_gec_v2.rs`](src-tauri/src/sec_ms_gec_v2.rs) | [LGPL-3.0](public/licenses/lgpl-3.0.txt)，移植自 rany 及贡献者的 [edge-tts](https://github.com/rany2/edge-tts) |
 
 数据依 ShareAlike 条款分发：再分发或二次加工时须以相同许可发布，并保留对应数据源的署名与许可信息。
 
@@ -120,7 +121,7 @@ GitHub Actions 会在打 tag 时对桌面平台及 Android 签名 APK 执行构�
 
 ## License
 
-本项目代码为 MIT，见 [`LICENSE`](./LICENSE)。内置词库并非本项目作品，以 **CC BY-SA 4.0** 发布（详见上文「词库来源与许可」）。
+本项目代码为 MIT，见 [`LICENSE`](./LICENSE)；唯一的例外是 `src-tauri/src/sec_ms_gec_v2.rs`，它移植自 [edge-tts](https://github.com/rany2/edge-tts)，以 LGPL-3.0 发布。内置词库并非本项目作品，以 **CC BY-SA 4.0** 发布（详见上文「词库来源与许可」）。
 
 ---
 

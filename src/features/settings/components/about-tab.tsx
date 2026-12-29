@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Section } from "@/shared/components/section";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { SpeechLicenseDialog } from "@/features/settings/components/speech-license-dialog";
 import { useSettings } from "@/features/settings/hooks/use-settings";
 import { useUpdateCheck } from "@/shared/hooks/use-update-check";
 import { getName, getVersion } from "@tauri-apps/api/app";
@@ -174,6 +175,14 @@ export function AboutTab() {
                 {t("settings.about.data.code_license")}
               </TableCell>
               <TableCell>MIT</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell className="font-medium">
+                {t("settings.about.data.speech_license")}
+              </TableCell>
+              <TableCell>
+                <SpeechLicenseDialog />
+              </TableCell>
             </TableRow>
           </TableBody>
         </Table>
