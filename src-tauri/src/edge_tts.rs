@@ -13,6 +13,7 @@
 //! from the same host, so being able to route the socket is what makes the
 //! zero-configuration provider usable there at all.
 
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::Arc;
 
 use futures_util::{SinkExt, StreamExt};
@@ -92,10 +93,33 @@ pub async fn list_voices(client: &reqwest::Client) -> Result<Vec<Voice>, String>
         .map_err(|err| format!("Failed to parse the Edge voice list: {err}"))
 }
 
+/// Seconds to add to this machine's clock to get Microsoft's. The token is
+/// derived from the time, so a clock that is off by more than the service
+/// tolerates would otherwise be refused with 403 forever.
+static CLOCK_OFFSET: AtomicI64 = AtomicI64::new(0);
+
+fn local_unix_seconds() -> i64 {
+    chrono::Utc::now().timestamp()
+}
+
 /// The token Microsoft's read-aloud endpoint requires outside a few regions.
 /// See [`sec_ms_gec_v2`] for the format the service now demands.
 fn sec_ms_gec() -> String {
-    sec_ms_gec_v2::token_at(chrono::Utc::now().timestamp().max(0) as u64)
+    let now = local_unix_seconds() + CLOCK_OFFSET.load(Ordering::Relaxed);
+    sec_ms_gec_v2::token_at(now.max(0) as u64)
+}
+
+/// Adopt the server's time from a refusal's `Date` header. Returns whether
+/// that yields a different token, and so whether asking again can help.
+fn correct_clock(offset: &AtomicI64, local_now: i64, date: Option<&str>) -> bool {
+    let Some(server_now) = date.and_then(|date| chrono::DateTime::parse_from_rfc2822(date).ok())
+    else {
+        return false;
+    };
+    let server_now = server_now.timestamp();
+    let previous = local_now + offset.swap(server_now - local_now, Ordering::Relaxed);
+    let window = sec_ms_gec_v2::WINDOW_SECONDS as i64;
+    previous.div_euclid(window) != server_now.div_euclid(window)
 }
 
 fn timestamp() -> String {
@@ -344,6 +368,14 @@ impl EdgeError {
             Error::Protocol(ProtocolError::ResetWithoutClosingHandshake)
             | Error::ConnectionClosed
             | Error::AlreadyClosed => true,
+            Error::Http(response) if response.status().as_u16() == 403 => {
+                let date = response.headers().get(header::DATE);
+                correct_clock(
+                    &CLOCK_OFFSET,
+                    local_unix_seconds(),
+                    date.and_then(|date| date.to_str().ok()),
+                )
+            }
             Error::Http(response) => {
                 response.status().is_server_error() || response.status().as_u16() == 429
             }
@@ -586,5 +618,36 @@ mod tests {
         assert!(token.chars().all(|c| c.is_ascii_hexdigit() || c == '-'));
         // Snapped to a five minute window, so two calls agree.
         assert_eq!(token, sec_ms_gec());
+    }
+
+    #[test]
+    fn a_refusal_corrects_a_wrong_clock_once() {
+        let date = Some("Fri, 11 Dec 2026 13:10:23 GMT");
+        let server = 1_796_994_623;
+        let offset = AtomicI64::new(0);
+
+        // An hour slow: adopt the server's time and try again.
+        assert!(correct_clock(&offset, server - 3600, date));
+        assert_eq!(offset.load(Ordering::Relaxed), 3600);
+        // Refused again with the right time: the clock was not the reason.
+        assert!(!correct_clock(&offset, server - 3600, date));
+        // A clock that was right all along is no reason to retry either.
+        assert!(!correct_clock(&AtomicI64::new(0), server - 5, date));
+        assert!(!correct_clock(&offset, server, None));
+        assert!(!correct_clock(&offset, server, Some("yesterday")));
+    }
+
+    #[tokio::test]
+    #[ignore = "live Microsoft service; run explicitly with a proxy configured"]
+    async fn live_edge_recovers_from_a_wrong_clock() {
+        let _ = rustls::crypto::ring::default_provider().install_default();
+        let proxy = crate::net::resolve_proxy(crate::net::ProxyMode::Auto, None);
+        CLOCK_OFFSET.store(-86_400, Ordering::Relaxed);
+        let config = SpeechConfig::new("en-US-AndrewNeural");
+        let audio = synthesize(&config, "clock", proxy.as_deref(), "")
+            .await
+            .unwrap();
+        assert!(audio.len() > 1000);
+        assert!(CLOCK_OFFSET.load(Ordering::Relaxed).abs() < 3600);
     }
 }
